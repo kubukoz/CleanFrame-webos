@@ -124,6 +124,40 @@ try {
   assert.deepEqual(await js(`[...document.querySelectorAll('.monogram')].filter(e => e.offsetParent).length`), 0, 'every tile has a logo');
   console.log('ok  all 14 tiles are on the row and the last one is reachable');
 
+  // Holding an arrow: steps start after 250 ms, and letting go stops them.
+  // In the icon style, which also shows the name of the focused app.
+  const style = apps => js(`(k => { const c = JSON.parse(localStorage.getItem(k)); const l = c.look || c, old = l.apps; l.apps = ${JSON.stringify(apps)}; localStorage.setItem(k, JSON.stringify(c)); return old; })('cleanframe.home.v1')`);
+  const oldStyle = await style('icons');
+  await reload();
+  const spot = `Number(document.querySelector('.tile.is-focus').dataset.i)`;
+  const send = (type, code) => cdp('Input.dispatchKeyEvent', { type, windowsVirtualKeyCode: code });
+  await until(`document.querySelector('.tile.is-focus')`);
+  assert.ok(await js(`document.getElementById('stage').classList.contains('a-icons')`), 'icon style is on');
+  for (let i = 0; i < 14; i++) await key(37);
+  assert.equal(await js(spot), 0);
+  const t0 = Date.now();
+  await send('rawKeyDown', 39);
+  await until(`${spot} >= 5`);
+  assert.ok(Date.now() - t0 < 1000, 'five steps in under a second');
+  await send('keyUp', 39);
+  const stopped = await js(spot);
+  await js('new Promise(r => setTimeout(r, 400))'); // several steps long
+  assert.equal(await js(spot), stopped, 'stops on release');
+  // Without a release or repeats it ends by itself: 13 steps would need 1210 ms.
+  for (let i = 0; i < 14; i++) await key(37);
+  await send('rawKeyDown', 39);
+  await js('new Promise(r => setTimeout(r, 1600))');
+  assert.ok(await js(spot) < 13, 'ends when the release gets lost');
+  await send('keyUp', 39);
+  // The bar and the name below follow the focus, to the last tile and back.
+  const inView = () => until(`(() => { const t = document.querySelector('.tile.is-focus').getBoundingClientRect(), s = document.getElementById('shelf').getBoundingClientRect(), n = document.getElementById('appFocusName').getBoundingClientRect(), mid = (t.left + t.right) / 2;
+    return t.left >= s.left - 1 && t.right <= s.right + 1 && Math.abs((n.left + n.right) / 2 - mid) < 150; })()`, 'the focused tile is in view');
+  for (let i = 0; i < 14; i++) { await key(39); await inView(); }
+  await shot('row-end');
+  for (let i = 0; i < 14; i++) { await key(37); await inView(); }
+  await style(oldStyle);
+  console.log('ok  holding an arrow scrolls soon and stops on release');
+
   // Apps on Home with more rows than fit.
   await reload();
   await js(`document.querySelector('[data-action$="settings"]').click()`);

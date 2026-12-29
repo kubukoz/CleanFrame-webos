@@ -4428,11 +4428,29 @@
     V.rename.char(t, ch);
   });
   var heldKeys = {}, holdTimer = 0, holdFired = false;
+  /* Holding an arrow scrolls at our own pace: the repeat of the television starts late.
+   * Its repeats only show that the key is still down. Without them the scrolling ends,
+   * so a keyup that never arrives cannot make a list run away. */
+  var SCROLL_DELAY = 250, SCROLL_STEP = 80, SCROLL_LOST = 1000;
+  var keyRun = { code: 0, timer: 0, seen: 0 };
+  function stopScroll() { clearTimeout(keyRun.timer); keyRun.code = 0; }
+  function startScroll(code, k) {
+    stopScroll();
+    keyRun.code = code; keyRun.seen = Date.now();
+    keyRun.timer = setTimeout(function step() {
+      if (document.hidden || Date.now() - keyRun.seen > SCROLL_LOST) { stopScroll(); return; }
+      press(k);
+      keyRun.timer = setTimeout(step, SCROLL_STEP);
+    }, SCROLL_DELAY);
+  }
   document.addEventListener('keydown', function (ev) {
     var code = ev.keyCode, k = KEYS[code];
     if (code === 9) { ev.preventDefault(); return; }
     if (!k || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     ev.preventDefault();
+    if (k === 'ok' || k === 'back') stopScroll();
+    else if (ev.repeat && keyRun.code === code) { keyRun.seen = Date.now(); return; }
+    else startScroll(code, k);
     if (k === 'ok' || k === 'back') {
       if (ev.repeat || heldKeys[code]) return;
       heldKeys[code] = true;
@@ -4455,6 +4473,7 @@
   });
   document.addEventListener('keyup', function (ev) {
     delete heldKeys[ev.keyCode];
+    if (ev.keyCode === keyRun.code) stopScroll();
     if (ev.keyCode === 13) {
       if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; if (!holdFired) press('ok'); }
       holdFired = false;
@@ -4466,7 +4485,7 @@
   function releaseKeySoon(code) {
     setTimeout(function () { delete heldKeys[code]; }, 1200);
   }
-  window.addEventListener('blur', function () { heldKeys = {}; });
+  window.addEventListener('blur', function () { heldKeys = {}; stopScroll(); });
   window.addEventListener('focus', function () { release(); focusStage(); after(); updateClock(); });
   /* webOS haelt die App im Hintergrund am Leben und holt sie beim naechsten Start
    * nur nach vorne. Der Fokus blieb dann in der obersten Zeile auf "Einstellungen"
