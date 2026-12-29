@@ -12,7 +12,7 @@
 
   /* ---------- Bundled data ---------- */
   var ASSETS = 'assets/', ICONS = ASSETS + 'icons/', WP = ASSETS + 'wallpapers/';
-  var CAP = 9, SCRIM_Y = 560;
+  var CAP = 999, SCRIM_Y = 560;
   /* Tile sizes. "both" carries a mark and a label, so the mark may grow while the
    * label keeps its own row at the bottom. "icons" has no label to make room for,
    * which is why it grows the most. */
@@ -1167,6 +1167,16 @@
   function otherList() { var o = otherGroups(); return o.recent.concat(o.rest); }
   function editorCut() { return 5; }
   function editorHomeY(i) { return i * ED_ROW + (i >= editorCut() ? 24 : 0); }
+  /* First visible position of the home list: follows the focus, always starts on a whole row. */
+  function editorHomeTop(t, count) {
+    var top = t.homeTop || 0, y = editorHomeY(t.f.i);
+    function rowFrom(min) { for (var i = 0; i < count; i++) if (editorHomeY(i) >= min) return editorHomeY(i); return 0; }
+    if (t.f.zone === 'home') {
+      if (y < top) top = y;
+      if (y + 72 > top + ED_VIEW) top = rowFrom(y + 72 - ED_VIEW);
+    }
+    return Math.min(top, rowFrom(editorHomeY(count - 1) + 72 - ED_VIEW));
+  }
   function editorOtherY(j) {
     var o = otherGroups();
     return j * ED_ROW + (o.recent.length ? ED_SEP : 0) + (o.recent.length && j >= o.recent.length ? ED_SEP : 0);
@@ -1184,7 +1194,7 @@
   function nearestHome(t, count) {
     var target = editorOtherY(t.f.j) - t.top + 36, best = 0, distance = Infinity, i, d;
     for (i = 0; i < count; i++) {
-      d = Math.abs(editorHomeY(i) + 36 - target);
+      d = Math.abs(editorHomeY(i) - (t.homeTop || 0) + 36 - target);
       if (d < distance) { best = i; distance = d; }
     }
     return best;
@@ -3729,7 +3739,8 @@
     editor: function () {
       return '<h2 class="s-title">' + T('Apps on Home') + '</h2><p class="s-sub" data-slot="sub"></p><div class="s-head" data-slot="head"></div>'
         + '<p class="s-label z-home" data-slot="lh"></p><p class="s-label z-other">' + T('Not on Home') + '</p>'
-        + '<div class="ed-home" data-slot="home"></div><div class="ed-order-break" data-slot="break">' + T('Then scroll') + '</div><div class="ed-other-view" data-slot="ov"><div class="ed-other" data-slot="other"></div></div><div class="ed-origin" data-slot="origin"></div>'
+        + '<div class="ed-home-view"><div class="ed-home" data-slot="home"><div class="ed-order-break" data-slot="break">' + T('Then scroll') + '</div><div class="ed-origin" data-slot="origin"></div></div></div><div class="ed-other-view" data-slot="ov"><div class="ed-other" data-slot="other"></div></div>'
+        + '<div class="row-cue editor-before of-home" data-slot="homeBefore" aria-hidden="true">' + icon('up') + '</div><div class="row-cue editor-after of-home" data-slot="homeAfter" aria-hidden="true">' + icon('down') + '</div>'
         + '<div class="row-cue editor-before" data-slot="otherBefore" aria-hidden="true">' + icon('up') + '</div><div class="row-cue editor-after" data-slot="otherAfter" aria-hidden="true">' + icon('down') + '</div>';
     },
     settings: function () { return '<h2 class="s-title">' + T('Settings') + '</h2><div class="settings-overview" data-slot="list"></div><p class="settings-overview-hint"><span class="remote-key">OK</span><span>' + T('Open selected group') + '</span></p>'; },
@@ -3937,15 +3948,20 @@
       setHTML(el.sub, editStatus(hint, t.lifted ? T('Moving ') + app(t.lifted.id).name + '. ' + T('OK places it, Back puts it back.') : ''));
       setHTML(el.head, headButtons([['undo', T('Undo'), S.undo.length ? '' : 'is-idle', 'undo'], ['done', T('Done'), '', 'check']], f.zone === 'head' ? f.h : -1, 'editor'));
       el.head.className = 's-head' + (f.zone === 'head' ? ' is-awake' : '');
-      setHTML(el.lh, T('On Home') + ' <span class="s-count">' + S.c.home.length + T(' of ') + CAP + '</span>');
+      setHTML(el.lh, T('On Home') + ' <span class="s-count">' + S.c.home.length + '</span>');
       el['break'].className = 'ed-order-break' + (H.length > editorCut() ? ' is-on' : '');
-      el['break'].style.top = (264 + editorCut() * ED_ROW) + 'px';
+      el['break'].style.top = (editorCut() * ED_ROW) + 'px';
+      t.homeTop = editorHomeTop(t, H.length);
+      el.home.style.transform = 'translate3d(0,' + (-t.homeTop) + 'px,0)';
+      el.homeBefore.className = 'row-cue editor-before of-home' + (t.homeTop > 0 ? ' is-on' : '');
+      el.homeAfter.className = 'row-cue editor-after of-home' + (editorHomeY(H.length - 1) + 72 > t.homeTop + ED_VIEW ? ' is-on' : '');
 
       keyed(el.home, H.map(function (id) { return { key: id, id: id }; }), function (row, it, i) {
         var a = app(it.id), here = f.zone === 'home' && i === f.i, lifted = !!t.lifted && i === f.i;
         setContent(row, it.id, '<div class="er-name" role="button"><span class="panel-content"><span class="er-num"></span>' + smallMark(a) + '<span class="er-text">' + esc(a.name) + '</span><span class="er-move">' + icon('updown') + '</span></span></div><div class="er-rm" role="button"><span></span></div>');
         row.className = 'er' + (here ? ' is-active' : '') + (lifted ? ' is-lifted' : '');
         row.style.transform = 'translate3d(' + (lifted ? 16 : 0) + 'px,' + editorHomeY(i) + 'px,0)';
+        row.style.visibility = editorHomeY(i) >= t.homeTop && editorHomeY(i) + 72 <= t.homeTop + ED_VIEW ? 'visible' : 'hidden';
         row.querySelector('.er-num').textContent = String(i + 1);
         row.firstChild.className = 'er-name' + (here && (f.part === 'name' || lifted) ? ' is-focus' : '');
         row.lastChild.className = 'er-rm' + (here && f.part === 'remove' && !lifted ? ' is-focus' : '') + (H.length <= 1 ? ' is-limit' : '');
@@ -3958,7 +3974,7 @@
         attrs(row.lastChild, 'remove', i, 'editor.remove.' + it.id);
       });
       el.origin.className = 'ed-origin' + (t.lifted && t.lifted.from !== f.i ? ' is-on' : '');
-      if (t.lifted) el.origin.style.transform = 'translate3d(0,' + (264 + editorHomeY(t.lifted.from) + 16) + 'px,0)';
+      if (t.lifted) el.origin.style.transform = 'translate3d(0,' + (editorHomeY(t.lifted.from) + 16) + 'px,0)';
 
       if (O.recent.length) { entries.push({ key: 'sep-recent', sep: T('Recently removed'), y: y }); y += ED_SEP; }
       O.recent.forEach(function (id) { entries.push({ key: id, id: id, y: y }); ys.push(y); y += ED_ROW; });

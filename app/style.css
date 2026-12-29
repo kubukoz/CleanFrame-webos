@@ -398,7 +398,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 /* B: two-zone Home editor */
 .z-home,.z-other{top:216px}
 .z-other{left:1068px}
-.ed-home{position:absolute;left:112px;top:264px;width:880px;height:752px}
+.ed-home-view{position:absolute;left:96px;top:264px;width:912px;height:752px;overflow:hidden}
+.ed-home{position:absolute;left:16px;top:0;width:880px;transition:transform var(--t) var(--ease)}
 .er{position:absolute;left:0;top:0;width:880px;height:72px;display:flex;gap:8px;transition:transform var(--t) var(--ease)}
 .er-name{flex:1;min-width:0;display:flex;align-items:center;gap:20px;padding:0 24px 0 16px;border-radius:24px;font-size:34px;font-weight:500;letter-spacing:-.5px;white-space:nowrap;transition:background-color 140ms linear}
 .er-num{width:36px;text-align:right;font-size:28px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -428,14 +429,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 .eo-verb{margin-left:auto;flex:none}
 .eo-verb:empty{display:none}
 .eo-sep{position:absolute;left:28px;top:0;height:56px;line-height:60px;font-size:28px;font-weight:600;color:var(--faint);white-space:nowrap}
-.ed-origin{position:absolute;left:96px;top:0;width:6px;height:40px;border-radius:3px;background:var(--faint);opacity:0}
+.ed-origin{position:absolute;left:-16px;top:0;width:6px;height:40px;border-radius:3px;background:var(--faint);opacity:0}
 .ed-origin.is-on{opacity:1}
-.ed-order-break{position:absolute;left:140px;top:0;width:824px;height:24px;display:none;align-items:center;gap:16px;font-size:20px;line-height:24px;letter-spacing:.1px;color:var(--faint)}
+.ed-order-break{position:absolute;left:28px;top:0;width:824px;height:24px;display:none;align-items:center;gap:16px;font-size:20px;line-height:24px;letter-spacing:.1px;color:var(--faint)}
 .ed-order-break.is-on{display:flex}
 .ed-order-break::after{content:"";height:1px;flex:1;background:var(--line)}
 .editor-before,.editor-after{left:1408px;width:32px}
 .editor-before{top:264px}
 .editor-after{top:976px}
+.editor-before.of-home,.editor-after.of-home{left:700px}
 
 /* The focused control carries its own persistent retry state. */
 .focus-status{position:absolute;z-index:5;height:28px;display:none;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.2px;color:var(--warn);white-space:nowrap;pointer-events:none}
