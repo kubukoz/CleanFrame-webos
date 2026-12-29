@@ -23,6 +23,7 @@ const FAKE_TV = `
     let r = { returnValue: false, errorText: 'Not permitted' };
     if (uri.endsWith('applicationManager/launch')) {
       __launched.push(id);
+      if (!JSON.parse(body).checkUpdateOnLaunch) __errors.push('no update check for ' + id);
       r = /disneyplus$|missing/.test(id) ? { returnValue: false, errorText: 'no such app' } : { returnValue: true };
     }
     if (uri.endsWith('cleanframe.service/screenSaver')) r = { returnValue: !window.__noService };

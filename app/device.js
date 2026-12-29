@@ -86,7 +86,8 @@
   function launchId(appId, done) {
     var id = resolve(appId);
     if (!id) { done({ message: 'Diese App hat kein Startziel.' }); return; }
-    luna('luna://com.webos.applicationManager/launch', { id: id }, function (res) {
+    // Without the check, an app that must be updated first closes again without a word.
+    luna('luna://com.webos.applicationManager/launch', { id: id, checkUpdateOnLaunch: true }, function (res) {
       if (res && res.returnValue === true) { done(null); return; }
       done({
         message: 'Der Fernseher konnte diese App nicht starten.',
