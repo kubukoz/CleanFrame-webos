@@ -18,7 +18,7 @@
    * which is why it grows the most. */
   /* Tile sizes. "both" carries a mark and a label, so the tile grew to give the mark
    * room above the label; "icons" has no label at all and grows the most. */
-  var DOCK_MODES = { both: { tw: 288, th: 216, pitch: 296 }, text: { tw: 288, th: 104, pitch: 296 }, icons: { tw: 200, th: 150, pitch: 208 } };
+  var DOCK_MODES = { both: { tw: 288, th: 216, pitch: 296 }, text: { tw: 288, th: 104, pitch: 296 }, icons: { tw: 113, th: 85, pitch: 121 } };
   var GRID_ROW = 240, GRID_COL = 344, COLS = 5;
   var ED_ROW = 80, ED_SEP = 56, ED_VIEW = 752, STRIP_PITCH = 188;
   var PH_TOP = 220, PH_PITCH = 128, PH_FULL = 5, PH_HEIGHT = 944, PH_COMPACT_TOP = 144, PH_COMPACT_PITCH = 88, PH_COMPACT_VISIBLE = 9;
@@ -216,7 +216,7 @@
        * lief zuerst Netflix in die Hoehengrenze (wirkte am groessten) und Prime in die
        * Breitengrenze (breit und flach wie ein Strich). */
       var k = size * weight / area;
-      k = Math.min(k, 190 / Math.max(m.w, 0.01), 92 / Math.max(m.h, 0.01));
+      k = Math.min(k, Math.min(190, w * .92) / Math.max(m.w, 0.01), Math.min(92, h * .742) / Math.max(m.h, 0.01));
       /* Das Element ist der GANZE viewBox, nicht die Tinte. Die Maske zieht das SVG mit
        * mask-size:100% 100% auf die Elementgroesse - war das Element nur so gross wie die
        * Tinte, wurde der viewBox hineingequetscht und der Versatz ein zweites Mal
@@ -3310,7 +3310,8 @@
     /* Wie viel Platz hat die Marke? Bei "nur Symbole" das ganze Feld, bei "Symbole
      * und Text" der Raum ueber der Namenszeile (CSS: Name ab 140, Markenfeld ab 14,
      * 14 px Luft dazwischen). Die Tinte sitzt darin mittig, nicht am unteren Rand. */
-    body = S.c.apps === 'text' ? '' : appMark(a, S.c.apps === 'icons' ? 178 : 232, S.c.apps === 'icons' ? 130 : 124, S.c.apps === 'icons' ? 100 : 118, S.c.apps === 'icons' ? 130 : 112);
+    var m = DOCK_MODES.icons; // 14 of these fit side by side; the logo follows the tile size
+    body = S.c.apps === 'text' ? '' : S.c.apps === 'icons' ? appMark(a, m.tw - 12, m.th - 12, Math.round(m.tw / 2), m.th - 12) : appMark(a, 232, 124, 118, 112);
     return body + (S.c.apps === 'icons' ? '' : '<span class="label" style="font-size:' + dockLabelSize(a.id) + 'px;top:' + ((S.c.apps === 'text' ? 28 : 140) + fontShift('primary', dockLabelSize(a.id))) + 'px"><span class="label-ink">' + esc(a.name) + '</span></span>') + '<span class="nudge nudge-l">' + icon('left') + '</span><span class="nudge nudge-r">' + icon('right') + '</span>';
   }
   /* A wide label can reach the shelf before its icon. Check the rendered icon box,

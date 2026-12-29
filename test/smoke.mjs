@@ -107,6 +107,14 @@ try {
   assert.ok((await call('art')).err.message);
   await js('__noService = false');
   assert.deepEqual(await js('__launched'), [], 'the screensaver is not launched as an app');
+  // Started with OK, it waits for the release.
+  const send = (type, code) => cdp('Input.dispatchKeyEvent', { type, windowsVirtualKeyCode: code });
+  await send('rawKeyDown', 13);
+  await js(`window.__art = 'waiting'; FrameDevice.art(err => { __art = err || 'started'; })`);
+  await js('new Promise(r => setTimeout(r, 200))');
+  assert.equal(await js('__art'), 'waiting');
+  await send('keyUp', 13);
+  await until(`__art === 'started'`);
   console.log('ok  the screensaver starts through the service');
 
   assert.equal((await call('sources')).v.length, 4);
@@ -139,7 +147,6 @@ try {
   const oldStyle = await style('icons');
   await reload();
   const spot = `Number(document.querySelector('.tile.is-focus').dataset.i)`;
-  const send = (type, code) => cdp('Input.dispatchKeyEvent', { type, windowsVirtualKeyCode: code });
   await until(`document.querySelector('.tile.is-focus')`);
   assert.ok(await js(`document.getElementById('stage').classList.contains('a-icons')`), 'icon style is on');
   for (let i = 0; i < 14; i++) await key(37);
@@ -160,11 +167,15 @@ try {
   await send('keyUp', 39);
   // The bar and the name below follow the focus, to the last tile and back.
   const inView = () => until(`(() => { const t = document.querySelector('.tile.is-focus').getBoundingClientRect(), s = document.getElementById('shelf').getBoundingClientRect(), n = document.getElementById('appFocusName').getBoundingClientRect(), mid = (t.left + t.right) / 2;
-    return t.left >= s.left - 1 && t.right <= s.right + 1 && Math.abs((n.left + n.right) / 2 - mid) < 150; })()`, 'the focused tile is in view');
-  for (let i = 0; i < 14; i++) { await key(39); await inView(); }
-  await shot('row-end');
-  for (let i = 0; i < 14; i++) { await key(37); await inView(); }
-  await style(oldStyle);
+    return t.left >= s.left - 1 && t.right <= s.right + 1 && (!n.width || Math.abs((n.left + n.right) / 2 - mid) < 150); })()`, 'the focused tile is in view');
+  const walk = async () => { for (const k of [39, 37]) for (let i = 0; i < 14; i++) { await key(k); await inView(); } };
+  await walk();
+  assert.equal(await js(`document.getElementById('appFocusName').textContent`), 'Netflix');
+  assert.ok(await js(`(() => { const s = document.getElementById('shelf').getBoundingClientRect(); return [...document.querySelectorAll('.tile')].every(e => { const t = e.getBoundingClientRect(), m = e.querySelector('.mark').firstElementChild.getBoundingClientRect(); return t.left >= s.left - 1 && t.right <= s.right + 1 && m.left >= t.left - 2 && m.right <= t.right + 2; }); })()`), 'all 14 icons fit without scrolling');
+  await shot('row-icons');
+  await style(oldStyle); // with names below the icons the bar scrolls
+  await reload(); await until(`document.querySelector('.tile.is-focus')`);
+  await walk();
   console.log('ok  holding an arrow scrolls soon and stops on release');
 
   // Apps on Home with more rows than fit.
