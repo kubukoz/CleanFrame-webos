@@ -16,8 +16,8 @@
   "disableBackHistoryAPI": true,
   "transparent": false,
   "noSplashOnLaunch": true,
-  "defaultWindowType": "home",
-  "visible": false,
+  "defaultWindowType": "card",
+  "visible": true,
   "lockable": false,
   "supportQuickStart": true,
   "appCategory": [
