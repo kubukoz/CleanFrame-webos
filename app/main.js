@@ -28,11 +28,11 @@
 
   // webOS port: brand tiles with the TV's app ids.
   // The icons still come from assets/icons/<id>.svg (brand marks).
-  var PRIMARY_APPS = [
+  var PRIMARY_APPS = window.C2_HOME || [
     { id: 'netflix', name: 'Netflix', mark: true, appId: 'netflix' },
     { id: 'youtube', name: 'YouTube', mark: true, appId: 'youtube.leanback.v4' },
-    { id: 'disneyplus', name: 'Disney+', mark: true, appId: 'com.disney.disneyplus' },
-    { id: 'primevideo', name: 'Prime Video', mark: true, appId: 'com.amazon.amazonvideo.lite' },
+    { id: 'disneyplus', name: 'Disney+', mark: true, appId: 'com.disney.disneyplus-prod' },
+    { id: 'primevideo', name: 'Prime Video', mark: true, appId: 'amazon' },
     { id: 'spotify', name: 'Spotify', mark: true, appId: 'spotify-beehive' },
     { id: 'appletv', name: 'Apple TV', mark: true, appId: 'com.apple.appletv' }
   ];

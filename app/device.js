@@ -23,9 +23,9 @@
   // Brand key in the interface -> app id on webOS.
   var IDS = {
     netflix: 'netflix',
-    disneyplus: 'com.disney.disneyplus',
+    disneyplus: 'com.disney.disneyplus-prod',
     youtube: 'youtube.leanback.v4',
-    primevideo: 'com.amazon.amazonvideo.lite',
+    primevideo: 'amazon',
     spotify: 'spotify-beehive',
     appletv: 'com.apple.appletv',
     applemusic: 'com.apple.applemusic'
@@ -37,9 +37,9 @@
   // Tizen ids that may sit in saved settings
   var TIZEN_LEGACY = {
     'org.tizen.netflix-app': 'netflix',
-    'MCmYXNxgcu.DisneyPlus': 'com.disney.disneyplus',
+    'MCmYXNxgcu.DisneyPlus': 'com.disney.disneyplus-prod',
     '9Ur5IzDKqV.TizenYouTube': 'youtube.leanback.v4',
-    'org.tizen.primevideo': 'com.amazon.amazonvideo.lite',
+    'org.tizen.primevideo': 'amazon',
     'rJeHak5zRg.Spotify': 'spotify-beehive',
     'com.samsung.tv.aria-video': 'com.apple.appletv'
   };
