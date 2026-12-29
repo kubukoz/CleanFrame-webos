@@ -11,7 +11,13 @@
     in
     {
       packages = forAll (pkgs: rec {
-        app = pkgs.runCommand "cleanframe-app" { } ''
+        app = pkgs.runCommand "cleanframe-app" { nativeBuildInputs = [ pkgs.typescript ]; } ''
+          # Everything in main.js shares one scope. TypeScript finds a name declared twice
+          # (TS2300, TS2393, TS2403, TS2451); its other findings are upstream style.
+          if ! tsc --noEmit --allowJs --checkJs --strict false --target es2020 --lib es2020,dom ${./app}/main.js > types.log; then
+            grep -q 'main.js(' types.log || { cat types.log; exit 1; }
+            if grep -E 'TS(2300|2393|2403|2451):' types.log; then exit 1; fi
+          fi
           cp -r ${./app} $out && chmod -R u+w $out
           echo 'window.CF_BUILD="${version}";' > $out/build.js
         '';

@@ -35,6 +35,7 @@ home screen.
 
 ## Test
 
+The build itself runs TypeScript's checker over `app/main.js` and fails when a name is declared twice.
 Neither test contacts the TV. The second needs Google Chrome.
 
 ```sh
