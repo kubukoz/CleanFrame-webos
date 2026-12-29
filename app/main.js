@@ -4465,7 +4465,7 @@
   document.addEventListener('visibilitychange', function () {
     heldKeys = {};
     if (document.hidden) { pauseRotation(); clearTimeout(clockTimer); }
-    else { focusTilesOnReturn(); release(); after(); updateClock(); focusStage(); }
+    else { if (S.lookError && S.lookError.type === 'load') setLook({}, { transient: true }); focusTilesOnReturn(); release(); after(); updateClock(); focusStage(); }
   });
   /* Beim Fortsetzen meldet webOS die App direkt an - je nach Firmware als
    * webOSRelaunch oder webOSLaunch. Beide abfangen, sonst greift nur der
