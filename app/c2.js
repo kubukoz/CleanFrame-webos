@@ -125,6 +125,32 @@
     setTimeout(open, 1500); // the service is not running
   };
 
+  // Letting go of OK counts as a key press and would close the screensaver again.
+  var okDown = false, onRelease = null;
+  function released() { var f = onRelease; okDown = false; onRelease = null; if (f) f(); }
+  document.addEventListener('keydown', function (ev) { if (ev.keyCode === 13) okDown = true; }, true);
+  document.addEventListener('keyup', function (ev) { if (ev.keyCode === 13) released(); }, true);
+  window.addEventListener('blur', released);
+
+  D.art = function (done) {
+    if (okDown) { onRelease = function () { startScreensaver(done); }; return; }
+    startScreensaver(done);
+  };
+  function startScreensaver(done) {
+    var open = true;
+    function finish(ok) {
+      if (!open) return;
+      open = false;
+      done(ok ? null : { message: 'The screensaver needs the CleanFrame service.', detail: 'Turn it on with: tv autostart-on' });
+    }
+    try {
+      var bridge = new window.PalmServiceBridge();
+      bridge.onservicecallback = function (m) { try { finish(JSON.parse(m).returnValue === true); } catch (e) { finish(false); } };
+      bridge.call('luna://com.blackpearl.cleanframe.service/screenSaver', '{}');
+    } catch (e) { finish(false); }
+    setTimeout(finish, 5000); // the service is not running
+  }
+
   D.sources = function (done) {
     up.sources(function (err, list) {
       if (!err) { done(null, list); return; }

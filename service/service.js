@@ -17,6 +17,14 @@ function onFront(message) {
 
 service.register('allowHome', function (m) { policy.allowHome(Date.now()); log('allowHome'); m.respond({ returnValue: true }); });
 
+// Apps may not make this call. Launching the screensaver app instead leaves it stuck:
+// the TV then does not know that it runs, so no key closes it.
+service.register('screenSaver', function (m) {
+  service.call('luna://com.webos.service.tvpower/power/turnOnScreenSaver', {}, function (r) {
+    log('screenSaver ' + JSON.stringify(r.payload)); m.respond(r.payload);
+  });
+});
+
 if (process.argv.indexOf('--boot') !== -1) policy.boot(Date.now());
 fs.writeFileSync('/tmp/cfsvc.pid', String(process.pid));
 // Changes arrive at once; the poll drives retries and covers a subscription that goes quiet.

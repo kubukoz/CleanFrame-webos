@@ -25,6 +25,7 @@ const FAKE_TV = `
       __launched.push(id);
       r = /disneyplus$|missing/.test(id) ? { returnValue: false, errorText: 'no such app' } : { returnValue: true };
     }
+    if (uri.endsWith('cleanframe.service/screenSaver')) r = { returnValue: !window.__noService };
     setTimeout(() => this.onservicecallback(JSON.stringify(r)), 5);
   };`;
 
@@ -99,6 +100,14 @@ try {
   assert.equal((await call('home')).err, null);
   assert.deepEqual(await js('__launched'), ['com.webos.app.home']);
   console.log('ok  the LG Home tile opens it');
+
+  await js('__launched = []');
+  assert.equal((await call('art')).err, null);
+  await js('__noService = true');
+  assert.ok((await call('art')).err.message);
+  await js('__noService = false');
+  assert.deepEqual(await js('__launched'), [], 'the screensaver is not launched as an app');
+  console.log('ok  the screensaver starts through the service');
 
   assert.equal((await call('sources')).v.length, 4);
   await js('__launched = []');
