@@ -14,3 +14,8 @@ Thumbs.db
 # Python-Reste, nie ins Repo
 __pycache__/
 *.pyc
+
+# Nix, and the address of the TV
+result
+result-*
+.tv-host

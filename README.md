@@ -1,3 +1,58 @@
+# CleanFrame on an LG C2
+
+A fork of [CleanFrame-webos](https://github.com/TheLord83/CleanFrame-webos) for a rooted LG C2
+(webOS 11.2) with the Homebrew Channel. Upstream's README follows below; where the two differ,
+this part applies.
+
+## Commands
+
+Needs Nix, SSH turned on in the Homebrew Channel, and your key on the TV
+(`ssh-copy-id root@<tv-ip>`). Put the TV's address in `.tv-host` once, then run from here:
+
+| Command | What it does |
+| --- | --- |
+| `nix run .#tv -- install` | Build and install, or update. Settings on the TV are kept |
+| `nix run .#tv -- open` | Bring CleanFrame to the front |
+| `nix run .#tv -- sync-apps` | Refresh All apps after adding or removing apps on the TV |
+| `nix run .#tv -- autostart-on` | Open at power-on and on the Home button |
+| `nix run .#tv -- autostart-off` | Give both back to LG's home screen |
+| `nix run .#tv -- status` | Startup links and the service log |
+| `nix run .#tv -- hub-install` | Optional settings page in the browser, with a random token |
+| `nix run .#tv -- hub-url` | Its address. It contains the token: treat it like a password |
+| `nix run .#tv -- uninstall` | Remove the app and autostart |
+
+With autostart on, Home opens CleanFrame. Press Home twice, or use the LG Home tile, for LG's
+home screen.
+
+## Where to change things
+
+| What | Where |
+| --- | --- |
+| Tiles on the bar and their order | `C2_HOME` in `app/c2.js`, then raise `ROW_VERSION` (replaces the bar saved on the TV) |
+| Apps left out of All apps, other names | `HIDDEN` and `RENAMED` in `app/c2.js` |
+| Logos | One-colour SVG in `app/assets/icons/`, plus its size in `metrics.js` there |
+| Home button rules | `service/policy.js` |
+
+## Test
+
+Neither test contacts the TV. The second needs Google Chrome.
+
+```sh
+nix develop -c node test/policy.mjs
+nix develop -c node test/smoke.mjs "$(nix build --no-link --print-out-paths .#app)" /tmp
+```
+
+## Take in upstream changes
+
+```sh
+git fetch upstream && git log -p main..upstream/main   # read it: parts of this run as root
+git rebase upstream/main
+```
+
+Do not install LG's Developer Mode app: it can cost you root. App logos belong to their owners.
+
+---
+
 # CleanFrame for webOS
 
 [![Checks](https://github.com/TheLord83/CleanFrame-webos/actions/workflows/checks.yml/badge.svg)](https://github.com/TheLord83/CleanFrame-webos/actions/workflows/checks.yml)
